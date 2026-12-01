@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
-import { FileText, Download, Eye } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { DataTable } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
 import api from '@/lib/api';
-import { formatDateTime, BACKEND_URL } from '@/lib/utils';
+import { downloadSuratPdf } from '@/lib/downloadSurat';
+import { formatDateTime } from '@/lib/utils';
 import { type ApiResponse, type PermohonanSurat, type PaginatedData } from '@/types';
 
 export default function RiwayatPage() {
@@ -90,13 +91,13 @@ export default function RiwayatPage() {
           actions={(row) => (
             <>
               {row.status === 'disetujui_kades' && (
-                <a
-                  href={`${BACKEND_URL}/cetak/${row.id}`}
-                  target="_blank" rel="noreferrer"
+                <button
+                  type="button"
+                  onClick={() => downloadSuratPdf(row)}
                   className="inline-flex items-center gap-1.5 text-xs bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2.5 py-1.5 rounded-lg font-medium transition-colors"
                 >
                   <Download size={13} /> Unduh PDF
-                </a>
+                </button>
               )}
             </>
           )}

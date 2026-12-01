@@ -25,12 +25,14 @@ class CetakSuratController {
         $stmt = $this->db->prepare(
             "SELECT ps.*, js.nama_surat, js.kode_surat,
                     u.nama_lengkap, u.nik as user_nik, u.no_hp, u.alamat as user_alamat,
+                    kd.nama_lengkap as nama_kades,
                     p.tempat_lahir, p.tanggal_lahir, p.jenis_kelamin,
                     p.rt_rw, p.dusun, p.no_kk, p.agama, p.status_perkawinan, p.pekerjaan,
                     p.alamat as alamat_penduduk
              FROM permohonan_surat ps
              JOIN jenis_surat js ON ps.jenis_surat_id = js.id
              JOIN users u ON ps.user_id = u.id
+             LEFT JOIN users kd ON ps.disetujui_oleh = kd.id
              LEFT JOIN penduduk p ON u.nik = p.nik
              WHERE ps.id = ? AND ps.status = 'disetujui_kades'"
         );
@@ -46,7 +48,7 @@ class CetakSuratController {
             sendForbidden('Anda tidak memiliki akses untuk mencetak surat ini.');
         }
 
-        $html = $this->buildSuratHtml($data);
+        $html = $this->buildSuratHtml($data, $this->getLogoDataUri());
 
         $options = new Options();
         $options->set('isHtml5ParserEnabled', true);
@@ -68,18 +70,19 @@ class CetakSuratController {
     /**
      * Build HTML template surat pengantar
      */
-    private function buildSuratHtml(array $data): string {
+    private function buildSuratHtml(array $data, string $logoDataUri = ''): string {
         $tglLahir = !empty($data['tanggal_lahir'])
-            ? date('d F Y', strtotime($data['tanggal_lahir']))
+            ? $this->formatTanggalIndo($data['tanggal_lahir'])
             : '-';
 
-        $tglPersetujuan = !empty($data['tanggal_persetujuan'])
-            ? date('d F Y', strtotime($data['tanggal_persetujuan']))
-            : date('d F Y');
+        $tglSurat = $this->formatTanggalIndo(date('Y-m-d'));
+        $tglCetak = $this->formatTanggalIndo(date('Y-m-d'));
 
-        $tglSurat = date('d F Y');
-
-        $jenisKelamin = $data['jenis_kelamin'] === 'L' ? 'Laki-laki' : 'Perempuan';
+        $jenisKelamin = match ($data['jenis_kelamin'] ?? '') {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => '-',
+        };
 
         $alamat = $data['alamat_penduduk'] ?? $data['user_alamat'] ?? '-';
 
@@ -96,6 +99,19 @@ class CetakSuratController {
         $dusun      = htmlspecialchars($data['dusun'] ?? '-');
         $keperluan  = htmlspecialchars($data['keperluan'] ?? $namaSurat);
 
+        // Logo desa (base64 agar tidak bergantung izin file Dompdf)
+        $logoSrc = $logoDataUri !== ''
+            ? '<img src="' . $logoDataUri . '" style="width:75px;" alt="Logo Desa">'
+            : '';
+
+        // Nama kepala desa yang menyetujui; jangan ulangi judul jabatan.
+        $namaKades = trim((string) ($data['nama_kades'] ?? ''));
+        $barisNamaKades = '';
+        if ($namaKades !== '' && strcasecmp($namaKades, 'Kepala Desa Wangkar Weli') !== 0) {
+            $barisNamaKades = '<div style="font-weight:bold; text-decoration:underline; font-size:12pt;">'
+                . htmlspecialchars(strtoupper($namaKades)) . '</div>';
+        }
+
         return <<<HTML
 <!DOCTYPE html>
 <html lang="id">
@@ -111,15 +127,17 @@ class CetakSuratController {
             padding: 0;
             margin: 0;
         }
+        /* A4 = 21cm; 21 - 2.5 (kiri) - 2 (kanan) = 16.5cm konten.
+           Margin dipasang di .page karena Dompdf 3.1.6 mengabaikan @page margin. */
         .page {
-            width: 100%;
-            padding: 1.5cm 2cm 2cm 2.5cm;
+            width: 16.5cm;
+            margin: 1.5cm 2cm 2cm 2.5cm;
+            padding: 0;
         }
         /* === KOP SURAT === */
         .kop {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
+            width: 100%;
+            border-collapse: collapse;
             border-bottom: 4px solid #000;
             padding-bottom: 8px;
             margin-bottom: 16px;
@@ -129,7 +147,7 @@ class CetakSuratController {
             margin-right: 16px;
         }
         .kop-logo img { width: 80px; height: 80px; }
-        .kop-text { flex: 1; text-align: center; }
+        .kop-text { text-align: center; }
         .kop-text .pemerintah { font-size: 11pt; }
         .kop-text .desa { font-size: 18pt; font-weight: bold; text-transform: uppercase; }
         .kop-text .kecamatan { font-size: 11pt; }
@@ -170,9 +188,6 @@ class CetakSuratController {
         .penutup { line-height: 1.8; margin-bottom: 20px; }
         /* === TANDA TANGAN === */
         .ttd-section {
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
             margin-top: 30px;
         }
         .ttd-box { text-align: center; width: 40%; }
@@ -206,8 +221,7 @@ class CetakSuratController {
     <table class="kop" style="width:100%; border-collapse:collapse; border-bottom: 4px solid #000; margin-bottom:16px;">
         <tr>
             <td style="width:90px; text-align:center; vertical-align:middle; padding-right:10px;">
-                <!-- Logo placeholder -->
-                <div style="width:75px; height:75px; border:1px solid #ccc; display:inline-block; line-height:75px; text-align:center; font-size:8pt; color:#888;">LOGO<br>DESA</div>
+                {$logoSrc}
             </td>
             <td style="text-align:center; vertical-align:middle;">
                 <div style="font-size:11pt;">PEMERINTAH KABUPATEN MINAHASA UTARA</div>
@@ -262,7 +276,7 @@ class CetakSuratController {
                     <br/><br/>
                     <div style="font-weight:bold;">KEPALA DESA WANGKAR WELI</div>
                     <br/><br/><br/><br/>
-                    <div style="font-weight:bold; text-decoration:underline; font-size:12pt;">KEPALA DESA WANGKAR WELI</div>
+                    {$barisNamaKades}
                     <div style="font-size:10pt;">NIP. -</div>
                 </td>
             </tr>
@@ -271,11 +285,71 @@ class CetakSuratController {
 
     <!-- FOOTER -->
     <div class="footer">
-        Dokumen ini diterbitkan secara resmi oleh Sistem Informasi Desa Wangkar Weli (SIPESPEK) | Dicetak pada: {$tglPersetujuan}
+        Dokumen ini diterbitkan secara resmi oleh Sistem Informasi Desa Wangkar Weli (SIPESPEK) | Dicetak pada: {$tglCetak}
     </div>
 </div>
 </body>
 </html>
 HTML;
+    }
+
+    /**
+     * Format tanggal menjadi "01 Desember 2026".
+     */
+    private function formatTanggalIndo(?string $tanggal): string {
+        if (empty($tanggal)) {
+            return '-';
+        }
+
+        $timestamp = strtotime($tanggal);
+        if ($timestamp === false) {
+            return '-';
+        }
+
+        return date('d', $timestamp) . ' ' . $this->namaBulanIndo((int) date('n', $timestamp)) . ' ' . date('Y', $timestamp);
+    }
+
+    private function namaBulanIndo(int $bulan): string {
+        $nama = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        return $nama[$bulan] ?? '';
+    }
+
+    /**
+     * Cari file logo desa dan ubah ke data URI base64.
+     * PNG diprioritaskan karena backgroundnya sudah transparan.
+     * Base64 dipakai agar Dompdf tidak bergantung pada izin akses filesystem.
+     */
+    private function getLogoDataUri(): string {
+        $direktori = [
+            __DIR__ . '/../../frontend/public', // XAMPP lokal
+            __DIR__ . '/../../frontend/dist',   // hasil build lokal
+            __DIR__ . '/../..',                 // Docker/Railway (web root)
+        ];
+        $berkas = ['logo.png', 'logo.jpeg'];
+
+        foreach ($direktori as $dir) {
+            foreach ($berkas as $nama) {
+                $path = $dir . '/' . $nama;
+                if (!is_file($path) || !is_readable($path)) {
+                    continue;
+                }
+
+                $isi = file_get_contents($path);
+                if ($isi === false) {
+                    continue;
+                }
+
+                $mime = mime_content_type($path) ?: ($nama === 'logo.png' ? 'image/png' : 'image/jpeg');
+
+                return 'data:' . $mime . ';base64,' . base64_encode($isi);
+            }
+        }
+
+        return '';
     }
 }

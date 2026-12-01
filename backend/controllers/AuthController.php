@@ -110,12 +110,15 @@ class AuthController {
             $upStmt->execute([$newHash, $user['id']]);
         }
 
+        $passwordIsDefault = $this->isDefaultPassword($user['role'], $user['password']);
+
         $payload = [
-            'id'           => (int) $user['id'],
-            'nik'          => $user['nik'],
-            'username'     => $user['username'],
-            'nama_lengkap' => $user['nama_lengkap'],
-            'role'         => $user['role'],
+            'id'                  => (int) $user['id'],
+            'nik'                 => $user['nik'],
+            'username'            => $user['username'],
+            'nama_lengkap'        => $user['nama_lengkap'],
+            'role'                => $user['role'],
+            'password_is_default' => $passwordIsDefault,
         ];
 
         $token = JWTHelper::encode($payload);
@@ -134,7 +137,7 @@ class AuthController {
         $authUser = AuthMiddleware::authenticate();
 
         $stmt = $this->db->prepare(
-            'SELECT id, nik, username, nama_lengkap, no_hp, alamat, role, created_at FROM users WHERE id = ?'
+            'SELECT id, nik, username, password, nama_lengkap, no_hp, alamat, role, created_at FROM users WHERE id = ?'
         );
         $stmt->execute([$authUser->id]);
         $user = $stmt->fetch();
@@ -143,6 +146,78 @@ class AuthController {
             sendNotFound('Akun tidak ditemukan.');
         }
 
+        $user['password_is_default'] = $this->isDefaultPassword($user['role'], $user['password']);
+        unset($user['password']);
+
         sendSuccess('Profil berhasil dimuat.', $user);
+    }
+
+    /**
+     * POST /auth/change-password
+     * Ganti password akun yang sedang login.
+     */
+    public function changePassword(): void {
+        $authUser = AuthMiddleware::authenticate();
+        $body = getJsonBody();
+
+        $currentPassword = trim((string) ($body['current_password'] ?? ''));
+        $newPassword     = trim((string) ($body['new_password'] ?? ''));
+        $confirmPassword = trim((string) ($body['confirm_password'] ?? ''));
+
+        if ($currentPassword === '' || $newPassword === '' || $confirmPassword === '') {
+            sendError('Password lama, password baru, dan konfirmasi password wajib diisi.');
+        }
+
+        if (strlen($newPassword) < 6) {
+            sendError('Password baru minimal 6 karakter.');
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            sendError('Konfirmasi password baru tidak cocok.');
+        }
+
+        if ($newPassword === $currentPassword) {
+            sendError('Password baru harus berbeda dari password lama.');
+        }
+
+        $stmt = $this->db->prepare('SELECT password FROM users WHERE id = ?');
+        $stmt->execute([$authUser->id]);
+        $row = $stmt->fetch();
+
+        if (!$row) {
+            sendNotFound('Akun tidak ditemukan.');
+        }
+
+        $passwordValid = password_verify($currentPassword, $row['password'])
+            || $row['password'] === $currentPassword;
+
+        if (!$passwordValid) {
+            sendError('Password lama salah.', null, 401);
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+        $stmt = $this->db->prepare('UPDATE users SET password = ? WHERE id = ?');
+        $stmt->execute([$newHash, $authUser->id]);
+
+        sendSuccess('Password berhasil diubah. Silakan login kembali dengan password baru.');
+    }
+
+    /**
+     * Apakah hash masih memakai password awal sesuai role?
+     */
+    private function isDefaultPassword(string $role, string $passwordHash): bool {
+        $defaults = match ($role) {
+            'admin' => ['admin123'],
+            'kades' => ['kades123'],
+            default => ['warga123'],
+        };
+
+        foreach ($defaults as $plainPassword) {
+            if ($passwordHash === $plainPassword || password_verify($plainPassword, $passwordHash)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

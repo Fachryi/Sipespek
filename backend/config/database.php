@@ -66,8 +66,11 @@ class Database {
             try {
                 self::$instance = new PDO($dsn, $username, $password, $options);
 
-                // Auto-init schema jika database masih kosong (sangat membantu di Railway / Cloud)
+                // Auto-init schema + seed data asli hanya saat database masih kosong.
+                // Seed tidak dijalankan ulang pada database yang sudah ada agar data
+                // hasil koreksi petugas tidak tertimpa.
                 try {
+                    $schemaCreated = false;
                     $check = self::$instance->query("SHOW TABLES LIKE 'users'");
                     if ($check && $check->rowCount() === 0) {
                         $candidates = [
@@ -79,36 +82,31 @@ class Database {
                             if (file_exists($file)) {
                                 $sql = file_get_contents($file);
                                 self::$instance->exec($sql);
+                                $schemaCreated = true;
                                 break;
                             }
                         }
                     }
 
-                    // Auto-seed warga & penduduk jika belum ada warga di tabel users
-                    $wargaCount = (int)self::$instance->query("SELECT COUNT(*) FROM users WHERE role = 'warga'")->fetchColumn();
-                    if ($wargaCount === 0) {
-                        self::$instance->exec("
-                            INSERT IGNORE INTO `penduduk` (`id`, `nik`, `no_kk`, `nama`, `tempat_lahir`, `tanggal_lahir`, `jenis_kelamin`, `alamat`, `rt_rw`, `dusun`, `agama`, `status_perkawinan`, `pekerjaan`, `no_hp`) VALUES
-                            (1,'7301010101010001','7301011234567001','Budi Santoso','Wangkar Weli','1990-05-15','L','Jl. Desa Wangkar Weli No. 1','001/001','Dusun I','Islam','Kawin','Petani','082111111111'),
-                            (2,'7301010101010002','7301011234567002','Siti Rahayu','Wangkar Weli','1995-08-20','P','Jl. Desa Wangkar Weli No. 2','001/002','Dusun II','Islam','Belum Kawin','Buruh','082222222222'),
-                            (3,'7301010101010003','7301011234567003','Ahmad Fauzi','Manado','1985-03-10','L','Jl. Desa Wangkar Weli No. 3','002/001','Dusun I','Kristen','Kawin','Wiraswasta','082333333333');
-                        ");
-
-                        self::$instance->exec("
-                            INSERT IGNORE INTO `users` (`id`, `nik`, `username`, `password`, `nama_lengkap`, `no_hp`, `alamat`, `role`, `is_active`) VALUES
-                            (3,'7301010101010003','ahmadfauzi','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Ahmad Fauzi','082333333333','Jln Wengkar Weli 2','warga',1),
-                            (4,'7301010101010001','budisantoso','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Budi Santoso','082111111111','Jl. Desa Wangkar Weli No. 1','warga',1),
-                            (5,'7301010101010002','sitirahayu','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Siti Rahayu','082222222222','Jl. Desa Wangkar Weli No. 2','warga',1);
-                        ");
+                    if ($schemaCreated) {
+                        $seedFiles = [
+                            'seed_penduduk_asli.sql',
+                            'seed_akun_kepala_keluarga.sql',
+                        ];
+                        foreach ($seedFiles as $seedName) {
+                            $seedCandidates = [
+                                __DIR__ . '/../../database/' . $seedName,
+                                __DIR__ . '/../database/' . $seedName,
+                                '/var/www/html/database/' . $seedName,
+                            ];
+                            foreach ($seedCandidates as $file) {
+                                if (file_exists($file)) {
+                                    self::$instance->exec(file_get_contents($file));
+                                    break;
+                                }
+                            }
+                        }
                     }
-
-                    // Pastikan semua user warga memiliki password hash 'warga123' yang valid
-                    $wargaHash = '$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y';
-                    self::$instance->exec("
-                        UPDATE `users` 
-                        SET `password` = '{$wargaHash}', `is_active` = 1 
-                        WHERE `role` = 'warga' AND (`password` = 'warga123' OR `password` NOT LIKE '\$2y\$%')
-                    ");
                 } catch (\Throwable $t) {
                     // Abaikan jika auto-migration gagal
                 }

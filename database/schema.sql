@@ -56,31 +56,32 @@ DROP TABLE IF EXISTS `penduduk`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `penduduk` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `nik` varchar(16) NOT NULL,
-  `no_kk` varchar(16) NOT NULL,
+  `nik` varchar(16) DEFAULT NULL,
+  `no_kk` varchar(16) DEFAULT NULL,
   `nama` varchar(100) NOT NULL,
-  `tempat_lahir` varchar(50) NOT NULL,
-  `tanggal_lahir` date NOT NULL,
-  `jenis_kelamin` enum('L','P') NOT NULL,
+  `tempat_lahir` varchar(50) DEFAULT NULL,
+  `tanggal_lahir` date DEFAULT NULL,
+  `jenis_kelamin` enum('L','P') DEFAULT NULL,
   `alamat` text NOT NULL,
-  `rt_rw` varchar(10) NOT NULL,
+  `rt_rw` varchar(10) DEFAULT NULL,
   `dusun` varchar(50) NOT NULL,
-  `agama` varchar(20) NOT NULL,
-  `status_perkawinan` varchar(20) NOT NULL,
-  `pekerjaan` varchar(50) NOT NULL,
+  `agama` varchar(20) DEFAULT NULL,
+  `status_perkawinan` varchar(20) DEFAULT NULL,
+  `pekerjaan` varchar(50) DEFAULT NULL,
   `no_hp` varchar(15) DEFAULT NULL,
+  `pendidikan` varchar(50) DEFAULT NULL,
+  `jenis_bantuan` varchar(100) DEFAULT NULL,
+  `keterangan` text DEFAULT NULL,
+  `catatan_impor` text DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `nik` (`nik`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  UNIQUE KEY `nik` (`nik`),
+  KEY `no_kk` (`no_kk`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
-LOCK TABLES `penduduk` WRITE;
-/*!40000 ALTER TABLE `penduduk` DISABLE KEYS */;
-INSERT INTO `penduduk` VALUES (1,'7301010101010001','7301011234567001','Budi Santoso','Wangkar Weli','1990-05-15','L','Jl. Desa Wangkar Weli No. 1','001/001','Dusun I','Islam','Kawin','Petani','082111111111','2026-09-09 16:52:10','2026-09-09 16:52:10'),(2,'7301010101010002','7301011234567002','Siti Rahayu','Wangkar Weli','1995-08-20','P','Jl. Desa Wangkar Weli No. 2','001/002','Dusun II','Islam','Belum Kawin','Buruh','082222222222','2026-09-09 16:52:10','2026-09-09 16:52:10'),(3,'7301010101010003','7301011234567003','Ahmad Fauzi','Manado','1985-03-10','L','Jl. Desa Wangkar Weli No. 3','002/001','Dusun I','Kristen','Kawin','Wiraswasta','082333333333','2026-09-09 16:52:10','2026-09-09 16:52:10');
-/*!40000 ALTER TABLE `penduduk` ENABLE KEYS */;
-UNLOCK TABLES;
+
 DROP TABLE IF EXISTS `permohonan_surat`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -135,12 +136,12 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   UNIQUE KEY `nik` (`nik`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,NULL,'admin','$2y$12$kl2uqvdJReDzJl1Oa9fsI.gsQ2Dcor3Zwuak.hHXxMsaiow6FuFTG','Administrator Desa Wangkar Weli','081234567890',NULL,'admin',1,'2026-09-09 16:52:10','2026-09-09 16:52:10'),(2,NULL,'kades','$2y$12$I4G11vTFF30861g/59UKV.XfMoafab/T.jVkOI2JHAX8hxUZ4Dk12','Kepala Desa Wangkar Weli','081234567891',NULL,'kades',1,'2026-09-09 16:52:10','2026-09-09 16:52:10'),(3,'7301010101010003','ahmadfauzi','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Ahmad Fauzi','082333333333','Jln Wengkar Weli 2','warga',1,'2026-09-09 17:09:17','2026-09-09 18:34:46'),(4,'7301010101010001','budisantoso','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Budi Santoso','082111111111','Jl. Desa Wangkar Weli No. 1','warga',1,'2026-09-09 18:30:04','2026-09-09 18:34:46'),(5,'7301010101010002','sitirahayu','$2y$10$nmNzozbTgNZ7JdwxHLt9t.Rg8j8HFGPWZ4aTDJPZSXOJFg5VqlF6y','Siti Rahayu','082222222222','Jl. Desa Wangkar Weli No. 2','warga',1,'2026-09-09 18:30:04','2026-09-09 18:34:46');
+INSERT INTO `users` VALUES (1,NULL,'admin','$2y$12$kl2uqvdJReDzJl1Oa9fsI.gsQ2Dcor3Zwuak.hHXxMsaiow6FuFTG','Administrator Desa Wangkar Weli','081234567890',NULL,'admin',1,'2026-09-09 16:52:10','2026-09-09 16:52:10'),(2,NULL,'kades','$2y$12$I4G11vTFF30861g/59UKV.XfMoafab/T.jVkOI2JHAX8hxUZ4Dk12','Kepala Desa Wangkar Weli','081234567891',NULL,'kades',1,'2026-09-09 16:52:10','2026-09-09 16:52:10');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

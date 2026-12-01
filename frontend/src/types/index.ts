@@ -19,6 +19,7 @@ export interface User {
   no_hp: string | null;
   alamat: string | null;
   role: Role;
+  password_is_default?: boolean;
 }
 
 export interface AuthResponse {
@@ -83,20 +84,25 @@ export interface PermohonanSurat {
 
 export interface Penduduk {
   id: number;
-  nik: string;
-  no_kk: string;
+  nik: string | null;
+  no_kk: string | null;
   nama: string;
-  tempat_lahir: string;
-  tanggal_lahir: string;
-  jenis_kelamin: 'L' | 'P';
+  tempat_lahir: string | null;
+  tanggal_lahir: string | null;
+  jenis_kelamin: 'L' | 'P' | null;
   alamat: string;
-  rt_rw: string;
+  rt_rw: string | null;
   dusun: string;
-  agama: string;
-  status_perkawinan: string;
-  pekerjaan: string;
+  agama: string | null;
+  status_perkawinan: string | null;
+  pekerjaan: string | null;
   no_hp: string | null;
+  pendidikan: string | null;
+  jenis_bantuan: string | null;
+  keterangan: string | null;
+  catatan_impor: string | null;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface Statistik {

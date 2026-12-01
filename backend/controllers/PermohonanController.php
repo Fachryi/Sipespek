@@ -431,15 +431,28 @@ class PermohonanController {
         // untuk semua jenis layanan surat kependudukan.
         // ================================================================
 
-        // Hitung usia
-        $tglLahir     = new \DateTime($penduduk['tanggal_lahir']);
-        $sekarang     = new \DateTime();
-        $usia         = (int) $tglLahir->diff($sekarang)->y;
+        // Hitung usia. Tanggal lahir bisa NULL pada data hasil impor buku desa,
+        // jadi jangan biarkan DateTime melempar error.
+        $usia = null;
+        if (!empty($penduduk['tanggal_lahir'])) {
+            try {
+                $tglLahir = new \DateTime($penduduk['tanggal_lahir']);
+                $sekarang = new \DateTime();
+                $usia     = (int) $tglLahir->diff($sekarang)->y;
+            } catch (\Throwable $e) {
+                $usia = null;
+            }
+        }
+
         $statusKawin  = strtolower($penduduk['status_perkawinan'] ?? '');
         $sudahMenikah = in_array($statusKawin, ['kawin', 'cerai hidup', 'cerai mati', 'pernah kawin']);
 
         // Syarat Dasar 1: Usia ≥ 17 tahun ATAU sudah/pernah menikah
-        if ($usia < 17 && !$sudahMenikah) {
+        if ($usia === null) {
+            $eligible = false;
+            $alasan[] = 'Tanggal lahir Anda belum tercatat di data desa. '
+                      . 'Silakan hubungi petugas desa untuk melengkapi data kependudukan sebelum mengajukan surat.';
+        } elseif ($usia < 17 && !$sudahMenikah) {
             $eligible = false;
             $alasan[] = "Usia Anda saat ini {$usia} tahun. Syarat mengurus surat kependudukan: "
                       . "minimal berusia 17 tahun atau sudah/pernah menikah, "

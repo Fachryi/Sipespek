@@ -79,10 +79,10 @@ export default function LoginPage() {
           {/* Card header */}
           <div className="px-6 py-4" style={{ background: '#f0fdf4', borderBottom: '1px solid #bbf7d0' }}>
             <h1 className="font-bold text-lg" style={{ fontFamily: 'Source Serif 4', color: '#0f172a' }}>
-              Masuk ke Akun Warga
+              Masuk ke Akun SIPESPEK
             </h1>
             <p className="text-sm mt-0.5" style={{ color: '#475569', fontFamily: 'Manrope' }}>
-              Gunakan username dan password yang telah Anda daftarkan
+              Gunakan username dan password akun Anda
             </p>
           </div>
 
@@ -187,25 +187,18 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Demo credentials */}
+        {/* Info akun */}
         <div
-          className="mt-4 rounded-lg p-4 text-xs space-y-1"
+          className="mt-4 rounded-lg p-4 text-xs"
           style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', fontFamily: 'Manrope' }}
         >
-          <p className="font-bold uppercase tracking-wider mb-2" style={{ color: '#fbbf24', fontSize: '10px' }}>
-            Demo Kredensial
+          <p className="font-bold uppercase tracking-wider mb-1.5" style={{ color: '#fbbf24', fontSize: '10px' }}>
+            Informasi Akun
           </p>
-          {[
-            { role: 'Admin',  cred: 'admin / admin123' },
-            { role: 'Kades',  cred: 'kades / kades123' },
-            { role: 'Warga ✅', cred: 'rinasafitri / password123' },
-            { role: 'Warga ❌', cred: 'donipratama / password123' },
-          ].map((d) => (
-            <div key={d.role} className="flex justify-between">
-              <span style={{ color: '#86efac' }}>{d.role}:</span>
-              <span className="font-mono" style={{ color: '#fff', letterSpacing: '0.02em' }}>{d.cred}</span>
-            </div>
-          ))}
+          <p style={{ color: '#dcfce7' }}>
+            Akun warga dibuat oleh petugas desa. Jika lupa password atau akun belum aktif,
+            silakan hubungi kantor Desa Wangkar Weli.
+          </p>
         </div>
       </div>
     </div>

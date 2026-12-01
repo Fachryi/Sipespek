@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   Home, FileText, Users, ClipboardList,
   BarChart2, CheckSquare, LogOut, Menu, X,
-  ChevronDown,
+  ChevronDown, KeyRound, ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getInitials } from '@/lib/utils';
@@ -180,6 +180,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                       )}
                     </div>
 
+                    {/* Ganti password */}
+                    <NavLink
+                      to="/ganti-password"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-slate-50 border-t"
+                      style={{ color: '#334155', fontFamily: 'Manrope', borderColor: '#e2e8f0' }}
+                    >
+                      <KeyRound size={15} />
+                      Ganti Password
+                    </NavLink>
+
                     {/* Logout */}
                     <button
                       onClick={handleLogout}
@@ -233,6 +244,24 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
       {/* ── Gold strip below topbar (accent line from DESIGN.md) ── */}
       <div style={{ height: '2px', background: 'linear-gradient(90deg, #ca8a04, #fbbf24, #ca8a04)' }} />
+
+      {/* ── Peringatan password awal ── */}
+      {user?.password_is_default && (
+        <div className="bg-amber-50 border-b border-amber-200">
+          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <ShieldAlert size={16} className="text-amber-600 flex-shrink-0" />
+            <span className="text-amber-800 font-medium">
+              Anda masih memakai password awal.
+            </span>
+            <NavLink
+              to="/ganti-password"
+              className="text-amber-900 font-semibold underline underline-offset-2 hover:text-amber-700"
+            >
+              Ganti sekarang
+            </NavLink>
+          </div>
+        </div>
+      )}
 
       {/* ── Page Content ── */}
       <main className="max-w-screen-xl mx-auto px-4 sm:px-6 py-6">

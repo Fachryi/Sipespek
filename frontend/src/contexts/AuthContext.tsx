@@ -7,6 +7,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   role: Role | null;
   login: (token: string, user: User) => void;
+  updateUser: (patch: Partial<User>) => void;
   logout: () => void;
 }
 
@@ -32,6 +33,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(newUser);
   };
 
+  const updateUser = (patch: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      localStorage.setItem('sipespek_user', JSON.stringify(next));
+      return next;
+    });
+  };
+
   const logout = () => {
     localStorage.removeItem('sipespek_token');
     localStorage.removeItem('sipespek_user');
@@ -47,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!token && !!user,
         role: user?.role ?? null,
         login,
+        updateUser,
         logout,
       }}
     >

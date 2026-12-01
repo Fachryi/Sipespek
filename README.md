@@ -39,7 +39,11 @@ sipespek/
 │   ├── uploads/        # Direktori berkas persyaratan warga
 │   └── index.php       # Entry router API
 ├── database/
-│   └── schema.sql      # Skema database DDL & data seed
+│   ├── schema.sql                     # Skema database (DDL)
+│   ├── seed_penduduk_asli.sql         # 446 data penduduk Dusun Weli
+│   ├── seed_akun_kepala_keluarga.sql  # 116 akun kepala keluarga
+│   ├── laporan_verifikasi_penduduk.md # Daftar data yang perlu dilengkapi
+│   └── private/                       # Daftar akun & password awal (tidak di-commit)
 └── frontend/           # Aplikasi React Vite
     ├── src/
     │   ├── components/ # Komponen UI & Layout
@@ -63,6 +67,19 @@ sipespek/
 1. Buka XAMPP Control Panel dan nyalakan **Apache** & **MySQL**.
 2. Buat database baru bernama `sipespek_db` di phpMyAdmin (`http://localhost/phpmyadmin`).
 3. Import file `database/schema.sql` ke dalam database `sipespek_db`.
+4. Import data asli secara berurutan:
+   - `database/seed_penduduk_asli.sql` (446 penduduk Dusun Weli)
+   - `database/seed_akun_kepala_keluarga.sql` (116 akun kepala keluarga)
+
+> **Penting:** data penduduk berasal dari buku data Dusun Weli. Nilai NIK, No. KK,
+> atau tanggal lahir yang kosong/tidak valid sengaja disimpan `NULL` dan dicatat di
+> kolom `catatan_impor`. Jangan mengarang data — lengkapi melalui menu Data Penduduk
+> setelah diverifikasi petugas. Daftar data yang perlu diperbaiki ada di
+> `database/laporan_verifikasi_penduduk.md`.
+>
+> Pada instalasi baru, backend akan otomatis membuat skema dan menjalankan kedua
+> seed tersebut saat database masih kosong. Pada database yang sudah berisi data,
+> seed tidak dijalankan ulang agar koreksi petugas tidak tertimpa.
 
 ### 3. Setup Backend
 1. Pastikan folder project berada di `htdocs/sipespek`.
@@ -84,13 +101,23 @@ sipespek/
 
 ---
 
-## 🔑 Akun Default (Demo)
+## 🔑 Akun Awal
 
 | Role | Username | Password |
 |---|---|---|
 | **Administrator** | `admin` | `admin123` |
 | **Kepala Desa (Kades)** | `kades` | `kades123` |
-| **Warga** | Daftar mandiri melalui menu Register |
+| **Warga (kepala keluarga)** | Nama lengkap tanpa spasi/tanda baca, huruf kecil | `warga123` |
+
+- Akun warga hanya dibuat untuk kepala keluarga dengan NIK 16 digit yang valid dan unik.
+  Jika username bentrok, ditambahkan angka di belakangnya (mis. `nama2`).
+  Daftar lengkap username ada di `database/private/akun_kepala_keluarga.csv`
+  (tidak di-commit ke git).
+- Kepala keluarga yang belum memiliki akun tercatat di
+  `database/laporan_verifikasi_penduduk.md` dan dapat ditambahkan setelah NIK-nya dilengkapi.
+- Semua pengguna disarankan mengganti password awal melalui menu **Ganti Password**.
+  Banner peringatan akan muncul selama akun masih memakai password awal.
+- Segera ganti password `admin` dan `kades` sebelum aplikasi dipakai di lingkungan nyata.
 
 ---
 

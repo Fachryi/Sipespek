@@ -64,6 +64,8 @@ try {
             $ctrl->login();
         } elseif ($action === 'profile' && $method === 'GET') {
             $ctrl->profile();
+        } elseif ($action === 'change-password' && $method === 'POST') {
+            $ctrl->changePassword();
         } else {
             sendNotFound('Endpoint auth tidak ditemukan.');
         }

@@ -6,7 +6,8 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
-import { formatDateTime, BACKEND_URL } from '@/lib/utils';
+import { downloadSuratPdf } from '@/lib/downloadSurat';
+import { formatDateTime } from '@/lib/utils';
 import { type ApiResponse, type PermohonanSurat, type PaginatedData } from '@/types';
 
 function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label: string; value: number | string; color: string }) {
@@ -25,7 +26,7 @@ function StatCard({ icon, label, value, color }: { icon: React.ReactNode; label:
 
 export default function WargaDashboard() {
   const { user } = useAuth();
-  const [page, setPage] = useState(1);
+  const [page] = useState(1);
 
   const { data, isLoading } = useQuery({
     queryKey: ['my-permohonan', page],
@@ -117,14 +118,13 @@ export default function WargaDashboard() {
                   <div className="flex items-center gap-3 flex-shrink-0 ml-3">
                     <StatusBadge status={item.status} />
                     {item.status === 'disetujui_kades' && (
-                      <a
-                        href={`${BACKEND_URL}/cetak/${item.id}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => downloadSuratPdf(item)}
                         className="text-xs bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2.5 py-1 rounded-lg font-medium transition-colors flex items-center gap-1"
                       >
                         <FileText size={12} /> PDF
-                      </a>
+                      </button>
                     )}
                   </div>
                 </div>

@@ -8,6 +8,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
+import ChangePasswordPage from '@/pages/auth/ChangePasswordPage';
 import WargaDashboard from '@/pages/warga/WargaDashboard';
 import AjukanSuratPage from '@/pages/warga/AjukanSuratPage';
 import RiwayatPage from '@/pages/warga/RiwayatPage';
@@ -42,6 +43,11 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+
+            {/* Semua role yang login */}
+            <Route path="/ganti-password" element={
+              <ProtectedRoute><ChangePasswordPage /></ProtectedRoute>
+            } />
 
             {/* Warga */}
             <Route path="/warga/dashboard" element={

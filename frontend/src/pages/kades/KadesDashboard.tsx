@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle, XCircle, Eye, FileText, Loader2, X, BarChart2, Users, Clock, TrendingUp } from 'lucide-react';
+import { CheckCircle, XCircle, Eye, FileText, Loader2, X, BarChart2, Users, Clock } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { DataTable } from '@/components/DataTable';
 import { StatusBadge } from '@/components/StatusBadge';
 import api from '@/lib/api';
+import { downloadSuratPdf } from '@/lib/downloadSurat';
 import { formatDateTime, BACKEND_URL } from '@/lib/utils';
 import { type ApiResponse, type PermohonanSurat, type PaginatedData, type Statistik } from '@/types';
 
@@ -230,10 +231,10 @@ export default function KadesDashboard() {
                 <Eye size={13} /> {row.status === 'diverifikasi_admin' ? 'Tinjau' : 'Detail'}
               </button>
               {row.status === 'disetujui_kades' && (
-                <a href={`${BACKEND_URL}/cetak/${row.id}`} target="_blank" rel="noreferrer"
+                <button type="button" onClick={() => downloadSuratPdf(row)}
                   className="text-xs bg-emerald-50 text-emerald-600 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1 transition-colors">
                   <FileText size={13} /> PDF
-                </a>
+                </button>
               )}
             </div>
           )}
