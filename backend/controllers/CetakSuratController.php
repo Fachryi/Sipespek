@@ -224,11 +224,11 @@ class CetakSuratController {
                 {$logoSrc}
             </td>
             <td style="text-align:center; vertical-align:middle;">
-                <div style="font-size:11pt;">PEMERINTAH KABUPATEN MINAHASA UTARA</div>
-                <div style="font-size:11pt;">KECAMATAN WORI</div>
+                <div style="font-size:11pt;">PEMERINTAH KABUPATEN MANGGARAI TIMUR</div>
+                <div style="font-size:11pt;">KECAMATAN LAMBA LEDA</div>
                 <div style="font-size:20pt; font-weight:bold; text-transform:uppercase; letter-spacing:1px;">DESA WANGKAR WELI</div>
-                <div style="font-size:9pt; margin-top:2px;">Jl. Desa Wangkar Weli, Kecamatan Wori, Kab. Minahasa Utara, Sulawesi Utara</div>
-                <div style="font-size:9pt;">Telp. (0431) XXXXXX | Email: desa.wangkarweli@gmail.com</div>
+                <div style="font-size:9pt; margin-top:2px;">Jl. Desa Wangkar Weli, Kecamatan Lamba Leda, Kab. Manggarai Timur, Nusa Tenggara Timur</div>
+                <div style="font-size:9pt;">Telp. (0385) XXXXXX | Email: desa.wangkarweli@gmail.com</div>
             </td>
         </tr>
     </table>
@@ -241,7 +241,7 @@ class CetakSuratController {
 
     <!-- PEMBUKA -->
     <div class="pembuka">
-        Yang bertanda tangan di bawah ini, Kepala Desa Wangkar Weli, Kecamatan Wori, Kabupaten Minahasa Utara, Provinsi Sulawesi Utara, dengan ini menerangkan bahwa:
+        Yang bertanda tangan di bawah ini, Kepala Desa Wangkar Weli, Kecamatan Lamba Leda, Kabupaten Manggarai Timur, Provinsi Nusa Tenggara Timur, dengan ini menerangkan bahwa:
     </div>
 
     <!-- DATA PEMOHON -->

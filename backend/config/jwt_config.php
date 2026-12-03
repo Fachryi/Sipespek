@@ -16,6 +16,6 @@ define('UPLOAD_ALLOWED_TYPES', ['image/jpeg', 'image/png', 'application/pdf']);
 // App Info
 define('APP_NAME',    'SIPESPEK');
 define('DESA_NAME',   'Desa Wangkar Weli');
-define('DESA_ALAMAT', 'Kecamatan Wori, Kabupaten Minahasa Utara, Sulawesi Utara');
-define('DESA_TELP',   '(0431) XXXXXX');
+define('DESA_ALAMAT', 'Kecamatan Lamba Leda, Kabupaten Manggarai Timur, Nusa Tenggara Timur');
+define('DESA_TELP',   '(0385) XXXXXX');
 define('KADES_NAME',  'Kepala Desa Wangkar Weli');
